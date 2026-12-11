@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -57,10 +58,11 @@ export default function Dashboard() {
 
     let active = true;
     setLoading(true);
+    setError("");
 
     apiRequest("/registrations")
       .then((data) => {
-        if (active) setRegistrations(data);
+        if (active) setRegistrations(Array.isArray(data) ? data : []);
       })
       .catch((err) => {
         if (active) setError(err.message || "Unable to load registrations.");
@@ -79,12 +81,18 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
       const data = await apiRequest("/registrations");
-      setRegistrations(data);
+      setRegistrations(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || "Unable to load registrations.");
     } finally {
       setLoading(false);
     }
+  }
+
+  function showNotice(type, text) {
+    setNotice({ type, text });
+    window.clearTimeout(showNotice.timer);
+    showNotice.timer = window.setTimeout(() => setNotice(null), 3500);
   }
 
   function handleLogout() {
@@ -112,6 +120,7 @@ export default function Dashboard() {
 
     try {
       setSaving(true);
+      setError("");
       const data = await apiRequest(`/registrations/${editingId}`, {
         method: "PUT",
         body: JSON.stringify(formData),
@@ -119,24 +128,25 @@ export default function Dashboard() {
       setEditingId(null);
       setFormData(emptyForm);
       await fetchRegistrations();
-      window.alert(data.message || "Registration updated.");
+      showNotice("success", data.message || "Registration updated.");
     } catch (err) {
-      window.alert(err.message || "Update failed.");
+      showNotice("error", err.message || "Update failed.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(id) {
-    const confirmed = window.confirm("Are you sure you want to delete this registration?");
+    const confirmed = window.confirm("Delete this registration? This cannot be undone.");
     if (!confirmed) return;
 
     try {
+      setError("");
       const data = await apiRequest(`/registrations/${id}`, { method: "DELETE" });
       await fetchRegistrations();
-      window.alert(data.message || "Registration deleted.");
+      showNotice("success", data.message || "Registration deleted.");
     } catch (err) {
-      window.alert(err.message || "Delete failed.");
+      showNotice("error", err.message || "Delete failed.");
     }
   }
 
@@ -177,12 +187,7 @@ export default function Dashboard() {
         <article className="stat-card">
           <h2>Total registrations</h2>
           <p className="stat-value">{registrations.length}</p>
-        </article>
-
-        <article className="stat-card">
-          <h2>Account</h2>
-          <p className="stat-value stat-value-text">{getUserDisplayName(user)}</p>
-          <p className="stat-note">You are logged in and can manage registrations.</p>
+          <p className="stat-note">Student event sign-ups currently on record.</p>
         </article>
       </div>
 
@@ -206,6 +211,14 @@ export default function Dashboard() {
           </label>
         </div>
 
+        {notice && (
+          <p
+            className={`form-message ${notice.type === "error" ? "form-message-error" : "form-message-success"}`}
+            role={notice.type === "error" ? "alert" : "status"}
+          >
+            {notice.text}
+          </p>
+        )}
         {loading && <p className="dashboard-state">Loading registrations...</p>}
         {error && <p className="form-message form-message-error" role="alert">{error}</p>}
 

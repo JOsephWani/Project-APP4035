@@ -1,4 +1,3 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 
@@ -8,7 +7,6 @@ router.post("/", async (req, res) => {
   try {
     const { name, username, password } = req.body;
 
-    // Validate input
     if (
       typeof name !== "string" ||
       typeof username !== "string" ||
@@ -17,59 +15,46 @@ router.post("/", async (req, res) => {
       !username.trim() ||
       !password
     ) {
-      return res.status(400).json({
-        message: "Please fill in all fields."
-      });
+      return res.status(400).json({ message: "Please fill in all fields." });
     }
 
     if (password.length < 6) {
-      return res.status(400).json({
-        message: "Password must be at least 6 characters."
-      });
+      return res.status(400).json({ message: "Password must be at least 6 characters." });
     }
 
     const users = req.app.locals.users;
-
     const cleanUsername = username.trim().toLowerCase();
-
-    // Check whether username already exists
-    const existingUser = await users.findOne({
-      username: cleanUsername
-    });
+    const existingUser = await users.findOne({ username: cleanUsername });
 
     if (existingUser) {
-      return res.status(409).json({
-        message: "Username already exists."
-      });
+      return res.status(409).json({ message: "Username already exists." });
     }
 
-    // Encrypt password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Save user
-    await users.insertOne({
+    const result = await users.insertOne({
       name: name.trim(),
       username: cleanUsername,
-      passwordHash: passwordHash,
-      createdAt: new Date()
+      passwordHash,
+      createdAt: new Date(),
     });
 
     return res.status(201).json({
-      message: "Signup successful!"
+      message: "Signup successful.",
+      user: {
+        id: result.insertedId,
+        name: name.trim(),
+        username: cleanUsername,
+      },
     });
-
   } catch (error) {
-    console.error("Signup error:", error);
+    console.error("Signup error:", error.message);
 
     if (error.code === 11000) {
-      return res.status(409).json({
-        message: "Username already exists."
-      });
+      return res.status(409).json({ message: "Username already exists." });
     }
 
-    return res.status(500).json({
-      message: "Unable to save user."
-    });
+    return res.status(500).json({ message: "Unable to save user." });
   }
 });
 
