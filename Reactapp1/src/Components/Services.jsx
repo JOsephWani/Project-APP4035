@@ -1,29 +1,48 @@
-import Card from './Cards'
-import './Services.css'
-import webimage from '../assets/webimage.jpg'
-import datastructures from '../assets/Datastructures.jpg'
-import programming from '../assets/programming.jpg'
+import Card from "./Cards";
+import webimage from "../assets/webimage.jpg";
+import datastructures from "../assets/Datastructures.jpg";
+import programming from "../assets/programming.jpg";
+import "./Services.css";
 
-export default function Services(){
-    return(
-        
-        <section className="services">
-        <h1>Our Services</h1>
-    
-        <div className="cardContainer">
-        <Card image = {webimage}
-        title = {"Web Development"} 
-        description = {"We offer comprehensive Services"} />
+const services = [
+  {
+    image: webimage,
+    title: "Web Development",
+    description: "Build modern, responsive websites and web apps with practical, project-based learning.",
+  },
+  {
+    image: datastructures,
+    title: "Data Structures",
+    description: "Strengthen problem-solving skills by learning how to organize and work with data efficiently.",
+  },
+  {
+    image: programming,
+    title: "Programming Fundamentals",
+    description: "Get comfortable with core programming concepts that apply across languages and tools.",
+  },
+];
 
-        <Card image = {datastructures}
-        title = {"Web Development"} 
-        description = {"Learn more about our web development "} />
+export default function Services() {
+  return (
+    <section className="services-page">
+      <div className="services-header">
+        <p className="services-eyebrow">What we offer</p>
+        <h1>Services</h1>
+        <p className="services-intro">
+          Practical learning tracks designed to help students build confidence and real technical skills.
+        </p>
+      </div>
 
-        <Card image = {programming}
-        title = {"Web Development"} 
-        description = {"Dive into programming"} />
-        </div>
-        </section>
-    )
-
+      <div className="services-grid">
+        {services.map((service) => (
+          <Card
+            key={service.title}
+            image={service.image}
+            title={service.title}
+            description={service.description}
+          />
+        ))}
+      </div>
+    </section>
+  );
 }

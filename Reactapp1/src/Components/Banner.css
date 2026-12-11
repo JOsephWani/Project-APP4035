@@ -1,22 +1,84 @@
-.banner{
-    background-image: url('../assets/logo.png');
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: white;
-    text-align: center;
-    height: 700px;
+.banner {
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  padding: 48px 24px;
+  background:
+    linear-gradient(rgba(18, 40, 66, 0.62), rgba(18, 40, 66, 0.62)),
+    url("../assets/logo.png") center / cover no-repeat;
 }
-.bannerText{
-    background-color: rgba(0, 0, 0, 0.5);
-    color: white;
-    padding: 40px;
-    text-align: center;
+
+.banner-content {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 40px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: var(--shadow);
 }
-.banner h1{
-    color:white;
-    font-size: 48px;
+
+.banner-eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dbeaf7;
+}
+
+.banner h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.15;
+}
+
+.banner-text {
+  max-width: 620px;
+  margin: 18px auto 0;
+  font-size: 1.05rem;
+  color: #edf4fb;
+}
+
+.banner-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.banner-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.banner-button:hover {
+  transform: translateY(-1px);
+}
+
+.banner-button-primary {
+  background: #ffffff;
+  color: #17365d;
+}
+
+.banner-button-secondary {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 640px) {
+  .banner-content {
+    padding: 28px 20px;
+  }
 }

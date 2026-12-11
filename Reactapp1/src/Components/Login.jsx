@@ -1,96 +1,91 @@
-
-import './Login.css';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { apiRequest } from "../lib/api";
+import { getStoredUser, setStoredUser } from "../lib/auth";
+import "./Login.css";
 
 export default function Login() {
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/dashboard";
 
-    const navigate = useNavigate();
-
-    async function handleLogin(e) {
-        e.preventDefault();
-
-        setError('');
-        setLoading(true);
-
-        try {
-            const response = await fetch('http://localhost:3000/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ username, password })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.message || 'Login failed.');
-                return;
-            }
-
-            // Save the logged-in user's details
-            localStorage.setItem('user', JSON.stringify(data.user));
-
-            // Clear the form
-            setUsername('');
-            setPassword('');
-
-            // Redirect to dashboard
-            navigate('/dashboard');
-
-        } catch (error) {
-            console.error('Login error:', error);
-            setError('Cannot connect to the server.');
-        } finally {
-            setLoading(false);
-        }
+  useEffect(() => {
+    if (getStoredUser()) {
+      navigate(redirectTo, { replace: true });
     }
+  }, [navigate, redirectTo]);
 
-    return (
-        <section className="loginPage">
-            <div className="loginCard">
-                <h1>Welcome Back</h1>
-                <p>Enter your details to log in</p>
+  async function handleLogin(event) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
-                <form onSubmit={handleLogin}>
-                    <div className="loginField">
-                        <label htmlFor="username">Username</label>
-                        <input
-                            id="username"
-                            name="username"
-                            type="text"
-                            required
-                            placeholder="Enter your Username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                        />
-                    </div>
+    try {
+      const data = await apiRequest("/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      });
 
-                    <div className="loginField">
-                        <label htmlFor="password">Password</label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            required
-                            placeholder="Enter your Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </div>
+      setStoredUser(data.user);
+      setUsername("");
+      setPassword("");
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(err.message || "Cannot connect to the server.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
-                    {error && <p className="loginError">{error}</p>}
+  return (
+    <section className="auth-page">
+      <div className="auth-card">
+        <p className="auth-eyebrow">Account</p>
+        <h1>Welcome back</h1>
+        <p className="auth-subtitle">Enter your details to log in.</p>
 
-                    <button type="submit" disabled={loading}>
-                        {loading ? 'Logging in...' : 'Log In'}
-                    </button>
-                </form>
-            </div>
-        </section>
-    );
+        <form className="auth-form" onSubmit={handleLogin}>
+          <label className="auth-field">
+            <span>Username</span>
+            <input
+              name="username"
+              type="text"
+              required
+              autoComplete="username"
+              placeholder="Enter your username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </label>
+
+          <label className="auth-field">
+            <span>Password</span>
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+
+          {error && <p className="form-message form-message-error" role="alert">{error}</p>}
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+        </p>
+      </div>
+    </section>
+  );
 }
